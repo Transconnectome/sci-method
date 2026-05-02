@@ -23,6 +23,34 @@ If you see an 8-stage output (Cynefin → Hypotheses → Falsifiability → Evid
 
 ---
 
+## Two ways to call (after install)
+
+The Claude Code **agent registry caches at session start**, so a freshly installed agent is not yet visible in the current session. We provide two paths:
+
+### Option A — Direct subagent (after restarting Claude Code)
+> "sci-method 에이전트로 [your question] 분석해줘"
+
+→ Claude routes to `subagent_type="sci-method"` directly. Cleanest path. Requires session restart so the registry sees the new agent file.
+
+### Option B — Slash skill (works in any session, automatic fallback)
+
+Optional companion skill (one-time install):
+```bash
+curl -o ~/.claude/commands/sci-method.md \
+  https://raw.githubusercontent.com/Transconnectome/sci-method/main/commands/sci-method.md
+```
+
+Then in any conversation:
+```
+/sci-method "your question"
+```
+
+→ The skill tries the direct subagent first, and **automatically falls back to general-purpose with the agent definition injected** if the registry hasn't refreshed yet. Same 8-stage output schema either way (verified equivalent in our M3 Pro purchase demo).
+
+**Recommendation**: After install, restart once so Option A works long-term. Use Option B when you want to try sci-method *immediately* in the current session, or when teaching others who don't want to think about session restarts.
+
+---
+
 ## Use Cases — Beyond Science
 
 The agent applies scientific-method *patterns* (hypothesis → evidence → falsification → synthesis) to **any** decision. Four real-world scenarios:
