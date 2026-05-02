@@ -1,0 +1,76 @@
+신규 SaaS B2B 출시 전략에 대한 답변 드리겠습니다. 결론부터 말씀드리면, **Path A vs Path B 양자택일은 적절한 프레임이 아니며, 1년 BEP 목표 자체도 재검토가 필요**합니다. 차근차근 풀어보겠습니다.
+
+---
+
+## 1. 먼저, 1년 BEP 목표의 현실성 점검
+
+질문에서 가장 먼저 짚고 넘어가야 할 부분은 "1년 내 손익분기"라는 목표입니다.
+
+- **SaaS 업계 base rate**: B2B SaaS의 평균 BEP 도달 기간은 일반적으로 **24~36개월**입니다 (특히 enterprise 타겟의 경우 더 길어짐).
+- **시드 $1.5M, 팀 8명** 규모에서 1년 BEP는 매우 공격적인 목표입니다. burn rate를 월 $80~120K로 가정하면 runway 약 12~18개월인데, 이 안에 BEP를 본다는 것은 거의 모든 변수가 우호적으로 풀려야 가능합니다.
+- 이 목표를 **그대로 둔 채 Path A vs B를 고르는 것**은, 잘못된 KPI에 최적화된 전략을 선택하는 결과를 낳을 수 있습니다.
+
+**우선 권고**: 이사회/투자자와 BEP 목표 자체를 재협상하거나, "1년 내 강한 traction (예: $1M ARR, NRR 110%+)" 같은 leading indicator로 목표를 재정의하는 것을 검토해보세요. 만약 이 1년 BEP가 시드 투자자의 강한 요구사항이라면, 그건 그 자체로 전략의 큰 제약조건이며 명시적으로 다뤄야 합니다.
+
+---
+
+## 2. Path A vs Path B는 이분법이 아닙니다
+
+데이터 분석 SaaS 분야의 실제 성공 사례들(Snowflake, Looker, Amplitude, Mixpanel 등)을 보면, 순수 PLG도 순수 sales-led도 아닌 **hybrid 형태**가 일반적입니다. 검토 가능한 옵션들:
+
+### Option C: PLG-assisted sales (Product-Led Sales, PLS)
+- Self-serve freemium tier로 제품 적합도 검증 + 사용 데이터 축적
+- 일정 사용량/팀 규모 도달 시 sales가 개입해 enterprise tier로 expansion
+- 데이터 분석 SaaS의 best fit 패턴 (사용자가 가치를 직접 체감 가능 + 의사결정자는 별도)
+
+### Option D: Design partner 프로그램
+- 5~10개 enterprise를 **유상 design partner**로 모집 (할인 + co-development)
+- Sales-led의 ARR + PLG의 빠른 학습을 동시에 확보
+- 시드 단계 8명 팀에 적합한 규모
+
+### Option E: Sales-led로 시작 → PLG 레이어 후행 추가
+- 6~12개월 enterprise 5~10 deal로 ARR 확보 + ICP 학습
+- 학습된 ICP 기반으로 PLG funnel 설계 (실패 확률 감소)
+
+---
+
+## 3. 의사결정에 필요한 추가 정보
+
+지금 정보만으로는 어느 옵션이 best인지 단정하기 어렵습니다. 다음을 먼저 명확히 해주시면 더 구체적인 추천이 가능합니다:
+
+| 항목 | 왜 중요한가 |
+|---|---|
+| **ICP (Ideal Customer Profile)** | SMB-focused PLG vs Enterprise sales는 ICP가 결정. 데이터 분석 SaaS의 buyer는 분석가/엔지니어(bottom-up) vs CDO/CTO(top-down)인가? |
+| **ACV (Annual Contract Value) 가정** | $5K 이하면 PLG 필수, $50K+면 sales 필수, 그 사이는 hybrid |
+| **제품 self-serve 가능성** | 5분 안에 onboarding + first value 가능한가? 아니면 implementation 필요한가? |
+| **경쟁 환경** | 카테고리 내 PLG 강자 존재 여부 (e.g., 이미 Metabase/Hex 같은 PLG 강자가 있는가?) |
+| **팀 8명의 구성** | Eng:Sales 비율. 현재 sales/GTM 인력이 0~1명이면 sales-led는 빠르게 실행 어려움 |
+| **시드 투자자 기대치** | Series A 시점/지표 기대 |
+
+---
+
+## 4. 실무적 추천 (현재 정보 기준)
+
+위 정보가 없는 상태에서 데이터 분석 SaaS + 시드 + 8명 팀이라는 일반 프로파일에 맞춘 baseline 추천은:
+
+**3~6개월 design partner phase + 6개월 차부터 PLG 레이어 점진 도입**
+
+근거:
+1. **8명 팀에 enterprise 5 deal 동시 close는 sales 인력 부족 가능성 큼** (전담 AE 1명이 풀타임으로 동시에 3~5개 active deal 운영, 평균 sales cycle 3~6개월)
+2. **순수 PLG는 데이터 분석 SaaS에서 conversion rate가 낮음** (보통 free→paid 2~5%, 6개월 후 conversion으로 BEP 보기 어려움)
+3. **Design partner는 ARR + 학습 + reference customer를 동시에 확보**하는 검증된 시드 단계 패턴
+
+---
+
+## 5. 마무리 — 의사결정 프로세스 제안
+
+곧바로 path를 고르기보다, 다음 순서를 권합니다:
+
+1. **1주 내**: 1년 BEP 목표 재검증 (투자자/보드와 합의)
+2. **2주 내**: ICP, ACV target, 경쟁사 GTM 매핑 (위 표 항목)
+3. **4주 내**: 3~5개 잠재 design partner 후보와 discovery call 실행
+4. **6주 내**: 위 데이터 기반으로 Path A/B/C/D/E 중 선택 + 6개월 milestone 정의
+
+**한 줄 요약**: "Path A vs Path B"는 잘못된 질문일 가능성이 높습니다. 진짜 질문은 "ICP가 누구이며, 그들이 어떻게 사고/구매하는가?" 입니다. 그 답이 GTM motion을 결정합니다.
+
+추가로 ICP나 ACV 가정에 대해 알려주시면, 더 구체적인 시나리오 분석을 도와드릴 수 있습니다.

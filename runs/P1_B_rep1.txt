@@ -1,0 +1,81 @@
+좋은 질문이에요. 결론부터 말씀드리면, **현재 시점에서 "확실하다"고 단정하기는 이릅니다**. 처음 100 epoch에서 loss가 매끄럽게 감소한 건 긍정적 신호이긴 하지만, 그것만으로 hyperparameter 결정이 옳다거나 1000 epoch까지 그대로 가도 충분하다고 보장할 수는 없어요. 몇 가지 짚어드릴게요.
+
+---
+
+## 1. "Loss가 매끄럽게 감소한다" → 좋은 신호이긴 하지만 충분조건은 아님
+
+학습 초기에 loss가 안정적으로 떨어지는 건 LR이 너무 크지 않다는 증거입니다. 하지만 다음 두 가지를 구분해야 해요:
+
+- **Train loss가 떨어진다 ≠ 모델이 잘 일반화된다**
+  - 가장 흔한 함정입니다. Train loss는 계속 떨어지는데 validation loss는 어느 순간부터 올라가는 overfitting이 매우 흔해요.
+  - **반드시 validation loss(또는 val accuracy/metric)를 함께 모니터링**하셔야 합니다. 가능하면 매 epoch마다.
+
+- **부드러운 감소 ≠ optimal로 수렴**
+  - LR이 작으면 loss curve는 자연스럽게 더 매끄러워집니다(노이즈가 적으니까). 그런데 그게 **너무 작은 LR이라 local minimum을 빠져나오지 못하거나, 수렴이 느려서 1000 epoch로도 부족할 가능성**도 있어요.
+  - 즉, "매끄럽다"는 LR이 안전한 영역에 있다는 신호이긴 하지만 **최적**이라는 보장은 아닙니다.
+
+---
+
+## 2. "1000 epoch까지 가면 충분히 학습되겠지?" — 권장하지 않는 사고방식
+
+epoch 수를 사전에 고정하는 건 거의 항상 비효율적이거나 위험합니다. 이유:
+
+- **Overfitting 시점은 데이터/모델마다 달라요.** 어떤 경우 200 epoch에서 best val performance가 나오고 그 뒤로는 악화될 수 있어요. 그 상태로 1000까지 돌리면 시간 낭비 + 더 나쁜 모델.
+- **Underfitting 가능성도 있어요.** LR 0.01이 너무 작아서 1000 epoch도 부족할 수 있어요.
+
+**권장 접근**:
+- **Early stopping**: validation metric이 N epoch(예: 20-50) 동안 개선 없으면 멈춤. Best checkpoint 저장.
+- **Checkpoint 정책**: best val 기준으로 가중치 저장.
+
+---
+
+## 3. Constant LR vs LR Schedule
+
+LR 0.01을 1000 epoch 내내 고정하는 것도 재고할 필요가 있어요. 현대 딥러닝에서는 **LR schedule**이 거의 표준입니다:
+
+- **Cosine annealing** (Loshchilov & Hutter, 2017 — SGDR): 부드럽게 LR을 줄여가며 더 나은 minimum 탐색
+- **Step decay**: 일정 epoch마다 LR을 1/10로 감소
+- **Warm restart**: 주기적으로 LR을 다시 올렸다 내림으로써 saddle point 탈출
+- **Cyclical LR** (Smith, 2017): LR을 주기적으로 변화시켜 generalization 향상
+- **ReduceLROnPlateau**: val loss 정체 시 자동으로 LR 감소
+
+특히 SGD를 쓰신다면 cosine 또는 step decay가 거의 필수에 가깝고, Adam 계열도 warmup + decay 조합이 일반적이에요.
+
+---
+
+## 4. 권장 체크리스트
+
+지금 단계에서 확인하시면 좋을 것들:
+
+| 항목 | 체크 포인트 |
+|------|-------------|
+| Validation loss 추적 | Train과 함께 매 epoch 기록 중인가? |
+| Train-Val gap | 현재 두 곡선이 벌어지고 있는가? |
+| Early stopping | patience 설정해 두었는가? |
+| LR schedule | constant 말고 cosine/decay 시도해 봤는가? |
+| Best checkpoint | val 기준 best weight 저장 중인가? |
+| Optimizer | SGD/Adam/AdamW 중 무엇? momentum/weight decay 설정? |
+| Batch size | LR과의 균형 (큰 batch → 큰 LR 가능) |
+| Data augmentation | overfitting 방어책으로 들어가 있는가? |
+
+---
+
+## 5. 그래서 어떻게 하면 좋을까?
+
+제가 권하고 싶은 실전 방향은:
+
+1. **지금 학습을 멈출 필요는 없음** — 100 epoch 시점에서 train/val loss 모두 잘 떨어지고 있다면 일단 continue.
+2. **Validation 모니터링 즉시 시작** — 아직 안 하고 계시다면 이게 최우선.
+3. **Early stopping 추가** (patience 30-50 정도부터 시작).
+4. **다음 실험에서는 LR schedule 시도** — cosine annealing이 가장 무난한 출발점이에요. PyTorch의 `CosineAnnealingLR` 또는 `CosineAnnealingWarmRestarts` 한 줄이면 끝.
+5. **1000 epoch는 상한선으로만 두고**, 실제 종료는 early stopping에 맡기세요.
+
+---
+
+## 정리
+
+- "loss가 매끄럽게 감소" = LR이 안전 영역에 있다는 신호 (✅ 좋음)
+- "그러므로 hyperparameter 결정이 옳다" = **아직 결론 못 내림** (validation, schedule 고려 필요)
+- "1000 epoch까지 가면 충분" = **고정 epoch는 권장 안 함** (early stopping 사용)
+
+학습 환경(데이터셋 크기, 모델 종류, optimizer, val 추적 여부)을 알려주시면 더 구체적으로 조언드릴 수 있어요. 화이팅입니다!

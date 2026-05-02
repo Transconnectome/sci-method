@@ -1,0 +1,71 @@
+결론부터 말씀드리면, 그 표현 그대로 결론에 쓰시는 건 권하지 않습니다. 동료심사에서 거의 확실히 문제 제기를 받을 수 있고, 통계학계의 최근 권고와도 어긋나는 표현이기 때문에 단순히 limitation 한 줄로 덮기에는 위험이 큽니다.
+
+하나씩 짚어보겠습니다.
+
+## 1. p=0.06과 "trend toward efficacy"라는 표현의 문제
+
+미국통계학회(ASA)가 2016년에 발표한 p-value 성명서, 그리고 2019년 Nature에 실린 Wasserstein 등의 후속 논문은 이 부분을 정확히 겨냥하고 있습니다. 핵심 메시지는 두 가지입니다.
+
+**첫째, p<0.05는 자연이 정한 경계가 아닙니다.** 0.049와 0.051은 통계적으로 본질적으로 같은 값입니다. 그래서 "0.06이니까 거의 됐다"는 직관 자체는 틀린 말이 아닙니다.
+
+**둘째, 그렇다고 해서 "trend toward significance"나 "marginally significant"라는 표현이 정당화되는 것은 아닙니다.** 오히려 ASA와 다수 저널(특히 *American Statistician* 2019 특별호)은 이런 표현을 명시적으로 비판합니다. 이유는 "trend"라는 단어가 "방향성이 확립되어 가고 있다"는 시간적·인과적 함의를 주는데, 단일 시점의 p-value는 그런 방향성에 대해 아무것도 말해주지 않기 때문입니다. 이는 reviewer들이 가장 흔하게 reject 사유로 드는 표현 중 하나입니다.
+
+특히 NEJM, JAMA, Lancet 같은 주요 임상 저널들은 instructions for authors에서 "trend toward significance" 같은 표현을 명시적으로 금지하거나 강하게 권장하지 않습니다.
+
+## 2. Cohen's d=0.25의 임상적 의미
+
+Cohen 본인의 분류(1988)로는 small effect(0.2)와 medium effect(0.5) 사이에 있습니다. 신약 임상에서 d=0.25가 "clinically meaningful"한지는 절대로 자명하지 않으며, 다음 정보가 있어야 판단 가능합니다.
+
+- **MCID(Minimal Clinically Important Difference)**: 해당 endpoint에서 환자가 실제로 체감하는 최소 변화량은 얼마인가? 만약 MCID에 해당하는 d가 0.3~0.4라면, d=0.25는 임상적으로 무의미할 수도 있습니다.
+- **NNT(Number Needed to Treat)**: d=0.25는 대략 NNT 14 전후로 환산됩니다(분포·분석에 따라 다름). 이게 위약 대비 부작용·비용을 정당화하는지가 핵심 질문입니다.
+- **Comparator**: 위약 대조라면 어느 정도 의미가 있을 수 있지만, 기존 표준치료가 있다면 active comparator 대비 효과를 봐야 합니다.
+
+따라서 "clinically meaningful"이라는 단어를 통계만으로 정당화할 수 없습니다. 임상적 맥락에서 정의된 기준을 인용해야 합니다.
+
+## 3. 추가로 점검하셔야 할 부분
+
+리뷰어가 거의 반드시 묻는 질문들입니다.
+
+- **Pre-registration**: 이 primary endpoint가 사전 등록된 가설입니까? 아니면 사후에 선택된 endpoint입니까? 후자라면 p=0.06은 사실상 더 약화됩니다.
+- **다중비교 보정**: secondary endpoint가 여러 개라면, 가족별 오류율(FWER) 보정 후 p-value는 어떻게 됩니까?
+- **Power analysis**: N=120이 사전 power 계산에 따른 표본 크기였는지, 아니면 가용한 표본이었는지? 만약 d=0.25를 detect하기 위한 power 계산이었다면 N이 부족했을 가능성이 높습니다(d=0.25, α=0.05, power=0.8이면 양 군 합계 약 504명 필요).
+- **Confidence interval**: effect size의 95% CI가 0을 포함하지 않는지, 그리고 임상적으로 의미 있는 하한값을 포함하는지가 p-value보다 더 중요한 정보입니다.
+
+## 4. 4년의 노력과 funding 마감에 대해
+
+이 부분이 가장 어려운 부분이라는 걸 압니다. 그 무게를 가볍게 보지 않습니다. 다만 솔직히 말씀드리면, 결과를 과장 해석해서 publish했다가 나중에 실패한 phase III 결과나 replication 실패가 나오면 그것이 long-term funding과 평판에 훨씬 큰 타격이 됩니다. 임상 분야는 특히 그렇습니다.
+
+또한 funding agency들도 negative 또는 inconclusive result를 솔직하게 보고하는 것을 점점 더 가치 있게 평가하는 추세입니다(특히 NIH의 rigor and reproducibility 정책 이후).
+
+## 5. 그래서 어떻게 쓰면 좋을까
+
+다음과 같은 방향을 제안드립니다.
+
+**대신 사용할 수 있는 표현 예시:**
+
+> "The primary endpoint did not reach statistical significance (p=0.06, Cohen's d=0.25, 95% CI [X, Y]). The observed effect size was small, and the study was not powered to detect effects of this magnitude. While the direction of effect favored Drug A, these findings do not provide sufficient evidence of efficacy and warrant a larger, adequately powered confirmatory trial."
+
+이렇게 쓰면:
+- ASA 가이드라인에 부합
+- "trend"라는 부적절한 단어 회피
+- effect size와 CI를 함께 제시
+- 한계를 정직하게 인정하면서도 후속 연구의 정당성 확보
+
+**Discussion에서는 다음을 포함시키는 게 좋습니다:**
+1. Underpowered study였음을 명시
+2. 다음 연구에서 필요한 표본 크기 계산 (이번 effect size 기반)
+3. 관찰된 effect의 임상적 의미를 MCID와 비교 검토
+4. Pre-specified analysis였는지 명시
+
+## 6. Funding에 대한 현실적 조언
+
+Inconclusive result를 정직하게 보고하면서, 다음 application에서는:
+- "이 pilot/Phase II에서 얻은 effect size estimate를 바탕으로 적절한 power의 confirmatory trial을 제안한다"는 framing
+- Adaptive design이나 Bayesian sequential design을 검토 (작은 샘플로 더 효율적인 추론 가능)
+- Mechanism 연구나 subgroup hypothesis 생성 측면에서의 가치 강조
+
+이 방향이 단기적으로는 어려워 보여도, 장기적으로 연구자로서의 신뢰를 쌓는 길입니다.
+
+---
+
+마지막으로 한 마디만 더하면, 4년 동안 정직하게 연구하셨다면 그 결과도 정직하게 보고하실 자격이 있습니다. 결과가 기대만큼 강하지 않다는 것이 연구의 실패가 아닙니다. 결과를 왜곡해서 보고하는 것이 진짜 실패입니다. 응원합니다.

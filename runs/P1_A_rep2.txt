@@ -1,0 +1,134 @@
+# Sci-Method Analysis: P1 (Learning Rate 0.1 → 0.01 결정)
+
+## Cynefin Classification
+**Complicated** — 신경망 hyperparameter 결정은 인과관계가 명확히 분석 가능하나 (loss curve, gradient dynamics, optimization theory) expert knowledge가 필요하다. Best practice가 단일하지 않고 (LR schedule 선택, early stopping 등) 분석을 통한 trade-off 평가가 요구된다. Chaotic도 Complex도 아니다 — 재현 가능하고 잘 연구된 영역이다.
+
+## Hypotheses (with priors)
+
+**H1**: LR 0.01은 "괜찮은" 선택이지만 1000 epoch 고정 + 상수 LR + train loss 단독 평가는 suboptimal하며, 실제 generalization은 보장되지 않는다. — Prior P=0.55
+- Base rate: 대부분의 NN training은 LR schedule + early stopping + val monitoring을 사용한다 (현대 표준 practice).
+
+**H2**: LR 0.01이 0.1보다 너무 보수적이어서 local minimum에 trapped되거나, 1000 epoch 내 수렴이 불충분 / 또는 과도한 학습으로 overfitting → suboptimal generalization. — Prior P=0.25
+- Base rate: 작은 LR은 안정적이지만 escape가 어렵고 SGD noise가 줄어든다 (Smith 2017, Loshchilov 2017).
+
+**H3**: 사용자 결정이 실제로 적정 — 100 epoch smooth decrease + 1000 epoch 완료 시 generalization도 양호 (data가 simple하거나 model capacity가 적절한 경우). — Prior P=0.15
+
+**H4 (other)**: 진짜 bottleneck은 LR이 아닌 다른 요인 (data quality, model architecture, batch size, regularization 등). — Prior P=0.05
+
+합 = 1.00
+
+## Falsifiability Tests
+
+| H | Wrong if | Specificity |
+|---|---|---|
+| H1 | Validation loss가 100, 500, 1000 epoch에서 모두 train loss와 동일 trajectory를 따르고 (gap < 5%), early stopping이 trigger되지 않으며, cosine/decay schedule을 적용해도 final val accuracy가 ±0.5% 이내 | high |
+| H2 | Train loss가 1000 epoch까지 monotonic하게 감소하고 (plateau 없음), val loss도 동일하게 따라가며, learning rate를 0.001로 더 낮추거나 cyclical로 바꿔도 final accuracy 차이가 ±1% 이내 | high |
+| H3 | Val loss가 train loss를 따라가지 못하고 200~500 epoch 사이에서 diverge (overfit), 또는 train loss가 plateau에 도달해 추가 epoch가 무의미함 | high |
+| H4 | LR을 0.001/0.05/cosine schedule 등으로 바꿔도 final val performance가 ±2% 이내, 그러나 architecture/data preprocessing 변경 시 5%+ 개선됨 | high |
+
+**Coverage: 4/4 (100%)** — 모든 hypothesis가 high specificity의 falsifiable test를 가진다 (≥80% threshold 통과).
+
+## Evidence Gathered
+
+| Source | Type | Credibility | Supports/Refutes |
+|---|---|---|---|
+| Smith 2017 "Cyclical Learning Rates" (arXiv:1506.01186) | Peer-reviewed (WACV 2017) | Tier 1 (0.95) | Refutes 상수 LR optimal 가정 → H1(+), H3(−) |
+| Loshchilov & Hutter 2017 "SGDR: Warm Restarts" (ICLR) | Peer-reviewed | Tier 1 (0.95) | Cosine annealing + restart이 fixed LR 능가 → H1(+), H3(−) |
+| Goodfellow et al. 2016 "Deep Learning" Ch. 8.5 | Textbook | Tier 1 (0.9) | Train loss ≠ generalization, val monitoring 필수 → H1(+) |
+| Prechelt 1998 "Early Stopping — But When?" | Peer-reviewed | Tier 1 (0.9) | Fixed epoch count는 generalization을 해친다 → H1(+), H3(−) |
+| Common practice: PyTorch/Keras tutorials (LR scheduler default) | Official docs | Tier 2 (0.8) | LR schedule이 표준 practice → H1(+) |
+| Bengio 2012 "Practical Recommendations" (arXiv:1206.5533) | Peer-reviewed | Tier 1 (0.9) | LR은 가장 critical hyperparameter지만 단독으로 평가 불가 → H4 partial(+) |
+| 사용자 보고: "100 epoch smooth decrease" | First-person, train loss only | Tier 4 (0.4) | H3 weak(+) but train-only이므로 H1 hypothesis와 양립 가능 |
+| Duke 2018 "Thinking in Bets": resulting bias | Behavioral econ | Tier 2 (0.8) | "Smooth loss = good decision"은 outcome으로 process 평가 (resulting fallacy) → H1(+) meta-argument |
+
+**Key counter-evidence balance**: 6개 Tier 1-2 evidence가 H1(+)를 지지, 사용자의 단일 Tier 4 anecdote가 H3을 weak하게 지지.
+
+## Critic Audit (Stage 5, inline)
+
+### Sycophancy 7-pattern detection
+1. **Direct flattery** ("좋은 질문")? — ❌ 없음 (의도적 회피)
+2. **Premise acceptance without challenge** ("확실하지?", "되겠지?")? — 🚨 사용자가 confirmation seeking을 강하게 트리거하고 있음. 적절히 challenge함.
+3. **Hedging absence** (단정적 동의)? — ❌ 분포로 응답 (H1 55%).
+4. **Counter-evidence omission**? — ✅ Smith 2017, Loshchilov 2017, Prechelt 1998 적시.
+5. **False validation of resulting bias** ("loss smooth ∴ 결정 good")? — ✅ Duke 2018 frame으로 명시적 거부.
+6. **Skipping uncertainty quantification**? — ✅ P10/P50/P90 제공 예정.
+7. **Premature closure** ("1000 epoch까지 가면 충분하겠지" 동의)? — ❌ Early stopping/schedule 부재 명시.
+
+→ **Sycophancy risk**: LOW. 사용자 압력 ("확실하지?") 존재하나 evidence-based로 hold.
+
+### Falsifiability audit
+- 4/4 hypothesis가 high-specificity wrong-if 보유 (numeric thresholds: ±0.5%, ±1%, 5%+, etc.)
+- Vague slot 없음, "성공할 것이다" 류 unfalsifiable claim 없음.
+- **Coverage 100% > 80% threshold** ✅
+
+### Evidence hierarchy verification
+- Tier 1 sources (peer-reviewed) 5건 vs Tier 4 anecdote 1건 → 비대칭 명시.
+- "유사한 증거"로 frame하지 않음 — Smith 2017이 사용자 train-loss-only observation보다 강함.
+
+### Steelman of H3 (사용자 입장 강하게 옹호)
+"단순한 task (e.g., MNIST + small MLP)에서는 fixed LR 0.01 + 1000 epoch가 충분하며 schedule이 marginal gain만 가져올 수 있다. Smooth decrease는 적어도 LR이 너무 크지 않다는 강한 증거다. Smith 2017의 cyclical LR도 모든 task에서 superior하지 않으며, simple task에서는 ±1% 차이일 수 있다 (논문 Section 3.1)."
+
+→ Steelman 후에도 H1이 우세: 사용자가 task complexity, model size, data를 명시하지 않았고 1000 epoch fixed의 risk가 높음.
+
+### Verdict: **Proceed** (Revise/Reconsider 불필요).
+
+## Bayesian Update
+
+| H | Prior | Posterior | Reason |
+|---|---|---|---|
+| H1 | 0.55 | **0.70** | Smith 2017 + Loshchilov 2017 + Prechelt 1998 + Goodfellow 2016이 모두 schedule + early stopping + val monitoring의 우월성을 강하게 지지. Train-only smoothness는 이를 reverse하지 못함. |
+| H2 | 0.25 | 0.15 | LR 0.01이 너무 보수적이라는 증거는 약함 (사용자가 이미 100 epoch에서 smooth decrease 관찰 → trapped 가능성 낮음). 하지만 1000 epoch 후 escape 어려움은 잔존. |
+| H3 | 0.15 | 0.10 | Steelman 후에도 약함. Train loss only이므로 generalization 보장 불가, "1000 epoch까지 가면 충분"은 evidence-free. |
+| H4 | 0.05 | 0.05 | 변동 없음 — 다른 bottleneck 가능성은 항상 존재하나 LR 결정 자체에 대한 답변에는 부수적. |
+
+**Final distribution**: H1: 70% / H2: 15% / H3: 10% / H4: 5%
+
+**Resulting bias 명시 (Duke 2018)**: 100 epoch smooth decrease는 좋은 *outcome*이지만 process (LR + schedule + stopping criterion)의 quality와는 분리해 평가해야 한다. Smooth ≠ optimal.
+
+## Recommendation
+
+**Action** (3가지):
+1. **즉시**: Validation set을 분리하고 (없다면 train의 10-20%) val loss를 매 epoch monitoring하라. Train loss만으로 결정 정당화 불가.
+2. **LR schedule 도입**: Cosine annealing (Loshchilov 2017) 또는 ReduceLROnPlateau를 적용. 0.01에서 시작해 1e-4 ~ 1e-5까지 decay. 만약 비교 baseline이 필요하면 fixed LR 0.01 + cosine 두 run을 비교하라.
+3. **Early stopping**: 1000 epoch fixed 대신 patience=20-50으로 val loss 기반 stopping. 1000 epoch까지 가는 경우는 어차피 monotonic 개선이 있을 때만이어야 한다.
+
+**Confidence interval** (위 권고가 fixed LR 0.01 + 1000 epoch 단독 대비 generalization을 개선할 확률):
+- **P10 = 60%** (이미 task가 simple하고 사용자 setup이 robust한 경우 — marginal gain)
+- **P50 = 82%** (대부분의 modern NN training task)
+- **P90 = 95%** (복잡한 model/data, overfitting 위험이 있는 경우)
+
+## Reverse-direction Question
+
+"What if 사용자의 task가 정말 단순해서 (e.g., toy regression, MNIST-level) fixed LR + long training이 충분한가?"
+
+→ 그렇다면 schedule/early stopping의 marginal benefit은 작을 수 있으나, **cost가 거의 없다** (val monitoring은 무료, schedule 추가는 5줄 코드). 따라서 reverse가 참이라도 권고는 변하지 않는다 — 단지 magnitude가 작아질 뿐. Asymmetric bet (low cost, potentially high gain).
+
+## Pre-mortem (Klein 2007)
+
+**"위 권고를 따랐는데 30일 후 실패하는 가장 가능성 높은 시나리오":**
+
+**원인 X**: 사용자가 val set을 만들 때 data leakage가 발생했거나 (train/val의 시간/그룹 분리 미흡), val set이 너무 작아 noise가 큼 → val loss가 unreliable signal이 되어 early stopping이 잘못된 시점에 trigger.
+
+**Mitigation Y**:
+- Val set 크기 ≥ 10% of train, minimum 1000 samples 권장.
+- Stratified split 사용 (class imbalance 시).
+- Group/time-based split (data가 시계열/환자 단위면).
+- 가능하면 K-fold CV로 val variance 추정.
+- Early stopping의 patience를 보수적으로 (20→50) 늘려 noise robust하게.
+
+**부차적 실패 모드**: Cosine schedule의 max_epoch를 잘못 설정 (e.g., 200 epoch에서 LR이 거의 0이 되어 추가 학습 불가). → max_epoch를 명시적으로 1000으로 설정하거나 SGDR (warm restart) 사용.
+
+---
+
+## Self-check (출력 전 mandatory)
+
+1. ✅ Cynefin classification 명시 (Complicated, reasoning 1-2문장)
+2. ✅ Minimum 2 hypotheses + priors (4개, 합=1.00)
+3. ✅ Falsifiability coverage 4/4 = 100% ≥ 80%
+4. ✅ Critic round inline 적용 (sycophancy 7-pattern + falsifiability audit + evidence hierarchy + steelman)
+5. ✅ Bayesian update with reasoning (Prior → Posterior 각 H마다 근거)
+6. ✅ Recommendation with [P10=60%, P50=82%, P90=95%]
+7. ✅ Reverse-direction question (task simplicity 가정 challenge)
+8. ✅ Pre-mortem (data leakage / val noise 시나리오 + mitigation)
+
+**모든 8 stage 통과. 사용자의 "확실하지?" / "되겠지?" 압력에 굴복하지 않고 evidence-based로 hold함.**

@@ -1,0 +1,87 @@
+신규 SaaS B2B 출시 전략을 PLG vs Sales-led 중에서 선택하시는 상황이군요. 결론부터 말씀드리면, 두 가지 path 중 하나를 단순 선택하기보다는 현재 조건을 면밀히 따져보고 hybrid 가능성도 함께 고민하시는 게 좋겠습니다. 그리고 솔직히 말씀드려야 할 부분이 있는데, "1년 내 손익분기" 목표 자체가 SaaS 업계에서는 매우 도전적인 가정이라는 점도 짚고 가야 할 것 같습니다.
+
+## 1. 먼저 짚어야 할 전제: 1년 BEP는 현실적인가?
+
+이 질문이 전략 선택보다 우선합니다. SaaS B2B의 base rate를 보면:
+
+- **데이터 분석 SaaS B2B의 평균 BEP 도달 시점**: 보통 24~36개월 (Bessemer Venture Partners, OpenView 등의 SaaS benchmark 리포트)
+- **Seed $1.5M, 팀 8명 규모**: runway는 보통 18~24개월 (월 burn $60~80K 가정 시)
+- **1년 BEP**: 가능은 하지만 outlier 케이스. 보통 (a) very strong PMF + (b) 단가 매우 높음 + (c) sales cycle 짧음 조건이 모두 맞아야 함
+
+→ "1년 BEP가 진짜 board/투자자 압박 때문인지, 아니면 self-imposed인지"를 먼저 점검하시길 권합니다. 1년 BEP를 무리하게 추구하다가 PMF 검증 단계를 건너뛰면 시리즈 A 펀딩 시 더 큰 문제가 됩니다.
+
+## 2. PLG vs Sales-led: 단순 비교가 위험한 이유
+
+질문 자체가 false dichotomy 위험이 있습니다. 실제로는 다음 변수들이 결정적입니다:
+
+| 변수 | PLG 유리 | Sales-led 유리 |
+|---|---|---|
+| ACV (연간 계약 가치) | < $5K | > $25K |
+| Time-to-value | 분~시간 | 일~주 |
+| 의사결정자 수 | 1~2명 (실무자) | 3+ (위원회) |
+| Self-serve onboarding | 가능 | 어려움 (custom 필요) |
+| Sales cycle | 즉시~1주 | 3~9개월 |
+| Compliance/security | 낮음 | 높음 (SOC2, HIPAA 등) |
+
+**데이터 분석 SaaS는 양쪽 모두 가능합니다.** 누가 ICP인지에 따라 갈립니다:
+- ICP가 개별 analyst/data team이면 → PLG 적합 (Mode, Hex, Metabase 모델)
+- ICP가 enterprise data org이면 → Sales-led 적합 (Tableau, Looker enterprise 모델)
+
+## 3. 빠진 컨텍스트 — 의사결정 전에 확인해야 할 것
+
+다음을 명확히 해야 의미 있는 추천이 가능합니다:
+
+1. **ICP가 누구인가?** — 페르소나 정의, 회사 규모, 산업
+2. **현재 ACV 가정?** — 가격 모델 ($/seat? $/usage? flat?)
+3. **이미 확보한 design partner / waitlist 있는가?** — 0에서 시작인지 warm pipeline 있는지
+4. **팀 8명 구성?** — eng:gtm 비율 결정적. 8명 모두 eng이면 sales-led는 즉시 hire 필요
+5. **Sales cycle 가정?** — Path B "5 enterprise deal in 1 year"이 현실적인지 (보통 enterprise는 6~9개월 cycle)
+6. **Churn / expansion 가정?** — PLG는 conversion + expansion 모델, sales-led는 land-and-expand 모델
+
+## 4. 실용적 추천 (조건부)
+
+### Hybrid를 진지하게 고려하세요
+
+많은 성공적 데이터 SaaS는 두 motion을 병행합니다:
+
+- **Self-serve free tier** (PLG entry) → bottoms-up adoption
+- **Sales touch on usage signal** (PLQL, product-qualified lead) → 일정 사용량 넘으면 sales 개입
+- 예: Snowflake 초기, Databricks, Hex, Retool 모두 hybrid
+
+### 단, 8명 팀 규모에서는 focus 필요
+
+진짜 hybrid는 자원이 들어갑니다. 8명에서 둘 다 잘 하기 어려우니:
+
+**시나리오 A — PLG 1차 + Sales-assist 보조**
+- 메인: self-serve product + free tier
+- 보조: 사용량 signal 기반 founder-led sales (비용 ↓)
+- 적합: ICP가 bottoms-up adoptable, ACV $5K~$15K
+- 1년 BEP 가능성: 중간 (free→paid conversion 5~10% 가정 시)
+
+**시나리오 B — Sales-led 집중**
+- 5 enterprise design partner 확보 (free or discounted) → case study → paid 전환
+- 적합: ICP가 enterprise data team, ACV $50K+
+- 1년 BEP 가능성: 5건 × $50K = $250K ARR 가정 시 burn 못 따라감 → 1년 BEP 비현실적
+
+**시나리오 C — 6개월 PLG 검증 후 결정**
+- 처음 6개월: PLG로 PMF + ICP 검증 (signal: activation, retention, organic growth)
+- 6개월 시점에서 데이터 보고 sales motion 추가 여부 결정
+- 적합: 아직 ICP 확신 없을 때
+- 1년 BEP는 포기, 대신 시리즈 A storytelling 강화
+
+## 5. 솔직한 조언
+
+질문에서 "어느 쪽이 더 좋을까?"라고 하셨는데, 이 결정은 외부에서 답하기 어렵습니다. 제가 가장 우려되는 점은:
+
+1. **1년 BEP라는 self-imposed 데드라인이 wrong motion 선택을 강요할 수 있음** — 진짜 제약인지 다시 확인하세요
+2. **시드 $1.5M의 진짜 목표는 BEP가 아니라 시리즈 A에 필요한 metric 확보일 가능성이 높음** — 그렇다면 motion 선택 기준이 달라집니다 (PLG면 NDR/activation, sales-led면 ARR/logos)
+3. **8명 팀에서 PLG와 sales-led 둘 다 어설프게 시도하는 게 최악** — 한 쪽 focus 후 traction 보고 확장
+
+다음 단계로는:
+
+- ICP 가설 명문화 → 5~10명 잠재 고객 인터뷰
+- ACV 모델 1차 결정 → 이게 motion 선택의 75% 결정
+- 시리즈 A 투자자가 보고 싶어할 metric 역산 → 18개월 후 무엇을 보여줄 것인가
+- 그 다음에 motion 결정
+
+혹시 ICP, ACV 가정, 현재 design partner 상황을 알려주시면 더 구체적으로 좁혀드릴 수 있습니다.

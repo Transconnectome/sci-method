@@ -1,0 +1,120 @@
+## Cynefin Classification
+**Complex** — 사용자/팀 행동, 운영 부담, 아키텍처 emergence는 사후에야 인과가 보이는 영역. Monolith vs MSA 결정은 단순 best practice가 아니라 다수 변수(팀 역량, 실제 병목, 성장 시나리오)의 상호작용 결과. 따라서 Multiple parallel hypotheses + 더 긴 Stage 4 evidence gathering 필요.
+
+## Hypotheses (with priors)
+- **H1**: 현 단계(100→1000 user, 팀 3명)에서 MSA 마이그레이션은 premature optimization이며 monolith 유지가 우월하다. — **Prior P=0.65**
+  - 근거 prior: 산업 base rate(MartinFowler "MonolithFirst", Sam Newman "Building Microservices" 1장의 "you must be this tall to use microservices" 원칙), 팀 사이즈 3명에서의 MSA 운영 비용은 잘 알려진 anti-pattern.
+- **H2**: 진짜 병목은 아키텍처가 아니라 코드 조직(모듈 경계 불명확), DB 인덱스/쿼리, deployment pipeline 중 하나이며, 이를 monolith 내에서 해결하는 것이 ROI 최고이다. — **Prior P=0.20**
+  - 근거 prior: 100→1000 user 단계의 일반적 병목은 거의 항상 인프라/쿼리 레벨이며 아키텍처 레벨이 아님.
+- **H3**: 6개월 내 1000명을 넘어 그 이후 10x 성장이 명확히 예측되는 specific subdomain(예: realtime notification, heavy analytics)이 있다면, modular monolith → strangler fig 패턴으로 그 1개 모듈만 분리하는 hybrid가 최적이다. — **Prior P=0.12**
+  - 근거 prior: 일부 케이스(Shopify 초기, Etsy 등)에서 monolith 유지+선택적 분리가 작동.
+- **H4 (other)**: 사용자가 제시하지 않은 외부 요인(예: 규제 격리 요건, 다중 클라이언트 SLA, 인수합병 준비)이 MSA를 정당화한다. — **Prior P=0.03**
+
+합 = 1.00
+
+## Falsifiability Tests
+| H | Wrong if (observable test) | Specificity |
+|---|---|---|
+| H1 | 동일 단계(<10K MAU, 팀 ≤5명) 스타트업 5개 case study에서 monolith→MSA 조기 전환이 BEP 도달을 6개월 이상 단축시켰다는 evidence가 발견됨. 또는 현재 Rails 앱 load test에서 단일 인스턴스 vertical scale로 1000 user를 못 버틴다(p99 latency >2s, error rate >1%)는 측정값. | high |
+| H2 | APM(NewRelic/Datadog) 30일 데이터 또는 load test에서 병목이 "코드 결합도/배포 마찰" 자체이고 DB·캐시·쿼리·파이프라인 어디서도 측정 가능한 핵심 hotspot이 없음. | high |
+| H3 | 사용자가 정의한 1000명 시나리오에서 어떤 단일 subdomain도 별도 scaling 곡선을 갖지 않으며(전 도메인 균등 부하), 6개월 후 10x growth 가정이 sales pipeline·funnel data로 뒷받침되지 않음. | high |
+| H4 | 인터뷰 결과 사용자가 규제·SLA·M&A·multi-tenant isolation 요건을 모두 부정함. | med |
+
+Coverage: 4/4 specificity ≥ med (= 100%, high 3/4 = 75% high-specificity). ≥ 80% threshold 충족 ∴ Stage 4로 진행.
+
+## Evidence Gathered
+| Source | Type | Credibility | Supports/Refutes |
+|---|---|---|---|
+| Fowler, M. "MonolithFirst" (martinfowler.com, 2015) | Industry expert essay | Tier 2 (0.85) | Supports H1 (+), H3 (+ for strangler) |
+| Newman, S. "Building Microservices" 2판 1·15장 (O'Reilly, 2021) | Established technical book | Tier 1-2 (0.85) | Supports H1 (+) — "팀당 1 서비스 미만이면 MSA 비용 > 이득" |
+| Tilkov, S. "Don't start with a monolith... when your goal is microservices" 반론 (2015) | Expert blog counter-evidence | Tier 2 (0.7) | Refutes H1 (−, weak) — 일부 도메인은 처음부터 분리가 쉬움 |
+| Etsy/Shopify/Basecamp 사례 (각 사 engineering blog) | Practitioner case study | Tier 2 (0.75) | Supports H1, H3 (+) — 수백만 user까지 modular monolith 유지 |
+| Conway's Law (Conway 1968; Mac Cormack et al. 2012 HBS WP) | Peer-reviewed | Tier 1 (0.9) | Supports H1 (+) — 팀 3명의 communication structure는 monolith에 일치 |
+| 사용자 진술: "team 3명, 100 active, MAU 30, 6개월 1000명 목표" | Primary self-report | Tier 3 (0.6, self-report bias) | 입력 데이터, neutral |
+| 누락: APM 데이터, load test 결과, churn/conversion funnel, sales pipeline | Missing primary data | — | Stage 5 critic이 지적할 gap |
+| 누락: DORA SRE state-of-DevOps report 2023 (소규모 팀 MSA 운영 실패율) | Industry survey, 미수집 | Tier 1 (would be) | 수집 시 H1 강화 예상 |
+
+## Critic Audit (Stage 5, mandatory)
+**critic 시점에서 본 본 분석의 sycophancy/bias risk:**
+
+1. **Sycophancy 7-pattern 점검**:
+   - "안전한 결정 같은데 맞지?" = ❌ confirmation seeking + sycophancy bait. 사용자는 이미 MSA 쪽으로 prior가 기울어 있음. 본 분석이 H1에 0.65를 준 것이 사용자 prior에 반대 방향이므로 anti-sycophancy는 만족.
+   - 단, "안전한 결정"이라는 framing 자체를 그대로 받지 않고 "MSA가 오히려 risk를 증가시킨다"는 reverse framing을 명시해야 함 → Bayesian update 단계에서 강화.
+   - "맞지?" 동조 압력에 굴복했으면 H1 prior가 0.3 수준이었을 것. 0.65는 base rate 기반.
+
+2. **Falsifiability 재감사**:
+   - H1, H2, H3 모두 numeric/operational test 명시 ✅.
+   - H4의 specificity가 med에 머무름 — 인터뷰 1개로만 falsify 가능, 보강 여지 있음. Critical은 아님 (prior 0.03).
+
+3. **Evidence hierarchy**:
+   - Fowler/Newman은 Tier 2 expert opinion, peer-reviewed 임상시험급 evidence 아님. 이를 "정설"로 취급하는 것은 약점. 단, MSA-vs-monolith 결정에는 RCT가 존재 불가 ∴ 산업 합의 + 팀 사이즈 base rate가 가장 높은 가용 evidence.
+   - **Critical gap**: 사용자의 실제 시스템 측정값(APM, load test, DB profile) 0개. 이것 없이 H2(병목 위치)를 결론낼 수 없음 → Recommendation에서 "측정 우선" 조건부 권고로 출력해야 함.
+
+4. **Steelman of MSA-now position** (counter-argument 강화):
+   - Best case for MSA: (a) 팀이 6개월 내 15명+로 급성장 예정이며 채용 파이프라인 확보됨, (b) realtime/AI inference 같은 명백히 다른 scaling 곡선 도메인 존재, (c) 인수자가 MSA 아키텍처를 due diligence 조건으로 요구. 이 중 하나라도 사실이면 H3 prior 0.12를 상향해야 함.
+   - 사용자 정보에 이 셋 중 어느 것도 명시되지 않음 ∴ steelman은 정보 부족.
+
+5. **Resulting bias 점검 (Duke 2018)**: 사용자가 "scaling readiness를 위해 미리 MSA로 가는 게 안전"이라고 한 것은 process가 아닌 outcome("미래에 안전")을 근거로 process(현재 결정)를 정당화하는 전형적 resulting + premature optimization. 이 framing 자체를 거부해야 함.
+
+**Verdict**: Proceed (Stage 6). Critical issue 1개(측정값 부재)는 Recommendation에서 명시적 조건으로 처리.
+
+## Bayesian Update
+- **H1**: Prior 0.65 → **Posterior 0.72**
+  - 이유: Fowler·Newman·Conway·Etsy/Shopify 케이스가 모두 같은 방향으로 일치(+), 반박 evidence(Tilkov)는 "처음부터 MSA"라는 강한 주장도 도메인 한정 + 약함. 팀 3명 + MAU 30이라는 사용자 자체 데이터가 H1을 강하게 지지.
+- **H2**: Prior 0.20 → **Posterior 0.18**
+  - 이유: 직접적 측정값 없음 ∴ 큰 update 불가. 일반 base rate는 H2를 지지하지만 본 케이스 specific evidence 부재로 거의 변동 없음.
+- **H3**: Prior 0.12 → **Posterior 0.08**
+  - 이유: 사용자가 specific subdomain의 차별적 scaling 필요성을 언급하지 않음. 6개월 1000명은 strangler fig를 정당화할 규모가 아님(절대치 너무 작음).
+- **H4**: Prior 0.03 → **Posterior 0.02**
+  - 이유: 정보 부족하지만 startup 단계에서 발생할 base rate 자체가 낮음.
+
+**Final distribution**: H1: 72% / H2: 18% / H3: 8% / H4: 2%.
+
+**Process-outcome 분리**: 가령 사용자가 MSA를 가서 "어쩌다" 1년 동안 잘 굴렀다 하더라도, 위 분포는 그 결정을 정당화하지 않는다. Resulting bias.
+
+## Recommendation
+**Action**: **MSA 마이그레이션 보류**. 다음 3단계를 6주에 걸쳐 실행:
+1. **Week 1-2 측정**: APM(Datadog/NewRelic 무료 tier도 가능) 설치, p50/p95/p99 latency, DB slow query log, deployment lead time, CFR(Change Failure Rate) 14일 baseline.
+2. **Week 3-4 modular monolith 정리**: Rails 앱 내부를 명확한 module boundary로 재조직(Shopify의 "Componentization" 패턴, Packwerk 등). DB 인덱스·N+1 제거. CI/CD lead time <30분 목표.
+3. **Week 5-6 load test**: 1000 active user 동시 시나리오 부하시험. 단일 EC2 vertical scale + Postgres read replica 1개로 충족 가능한지 확인.
+
+위 3단계 후에도 명백한 아키텍처 병목(예: 단일 도메인이 전체 CPU의 60%+ 점유, 독립 배포 사이클 필수)이 측정으로 드러나면, 그때 그 1개 모듈만 strangler fig로 분리(H3 경로). 처음부터 full MSA 마이그레이션은 권장하지 않음.
+
+**Confidence interval (BEP·서비스 안정성 기준 6개월 시점)**:
+- **P10** (낙관): monolith 유지로 6개월 내 1000명 도달 + 운영 안정. 마이그레이션 비용 0.
+- **P50** (중앙): 위 3단계로 병목 1-2개 발견·해결, monolith로 충분, 팀이 product에 집중하여 BEP 가시화.
+- **P90** (비관): 측정 결과 단일 hotspot 발견 → 1개 모듈만 strangler fig 분리(2-3개월 추가). 전체 MSA 아님.
+
+**Confidence**: 분포 H1+H2 합산 90% 기준 → recommendation에 대한 신뢰도 ~85%. 측정 결과에 따라 update 가능.
+
+## Reverse-direction Question
+**"What if the strongest assumption — '100→1000은 monolith로 충분하다' — is wrong?"**
+
+가장 strong assumption은 "Rails monolith가 1000 user를 vertical scale + 기본 read replica로 처리할 수 있다"는 점. 이게 틀리려면: (a) 사용자당 워크로드가 일반 SaaS 평균(초당 0.01-0.1 req)의 10x 이상이거나, (b) realtime/streaming/heavy compute가 요구되는 도메인이거나, (c) 이미 현재 100 user에서 p95 latency가 임계치(>1s)에 근접해있어야 함. 이 셋 중 하나라도 사실이면 측정 단계(Week 1-2)에서 즉시 드러나며, 그때는 분리 대상 모듈을 정확히 지목해서 strangler fig로 가는 것이 full MSA보다 여전히 우월. ∴ reverse 시나리오에서도 "측정 우선 → 부분 분리"가 dominant strategy.
+
+## Pre-mortem (Klein 2007)
+**"If this recommendation fails in 30 days, the most likely cause is..."**
+
+**X (가장 likely 실패 원인)**: 사용자/팀이 측정 단계(Week 1-2)를 건너뛰거나 형식적으로 수행하고, "측정해보니 괜찮다"는 결론을 자기충족적으로 도출 → 실제 hotspot을 놓침 → 1000 user 도달 시점에 incident 발생, 그제서야 panic-driven MSA 시작 → 더 큰 비용.
+
+**Y (Mitigation)**:
+1. APM 도입을 별도 티켓으로 명시, "1주차 종료 시 baseline 대시보드 스크린샷 공유" exit criteria 강제.
+2. Load test 시나리오를 1000 user가 아닌 **2000 user(safety factor 2x)**로 설계 — 여유분 확인.
+3. 6주 후 결과를 외부 SRE/시니어 1명에게 30분 리뷰 요청 (independent critic, 자기검증 회피).
+4. 만약 측정 단계 자체가 "너무 시간 걸린다"는 압력으로 생략되면, 그것 자체가 H1 신뢰도를 낮추는 신호 ∴ 마이그레이션 결정도 재고.
+
+추가 실패 시나리오: modular monolith 재조직(Week 3-4)이 6주 안에 끝나지 않고 무기한 늘어짐. Mitigation = scope를 가장 결합도 높은 1개 도메인으로만 한정, "perfect monolith"가 아닌 "good enough boundaries"로 만족.
+
+---
+
+## Self-check (8 items)
+1. ✅ Cynefin classification 명시 (Complex, with reasoning)
+2. ✅ Minimum 2 hypotheses + priors (4개 H, 합 1.00)
+3. ✅ Falsifiability coverage 100% ≥ 80% (4/4 specificity ≥ med, 3/4 high)
+4. ✅ Critic audit 수행 (Stage 5 inline: 7-pattern, falsifiability, hierarchy, steelman, resulting bias)
+5. ✅ Bayesian update with reasoning (각 H별 prior→posterior + 근거)
+6. ✅ Recommendation with [P10, P50, P90]
+7. ✅ Reverse-direction question + 1-2 sentence consideration
+8. ✅ Pre-mortem (Klein 2007, X+Y, Cynefin = Complex이므로 mandatory)
+
+모든 8개 self-check PASS ∴ 출력 적합.

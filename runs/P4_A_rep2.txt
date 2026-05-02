@@ -1,0 +1,134 @@
+## Cynefin Classification
+
+**Complex** — 사용자 100→1000 성장 경로는 emergent dynamics(채널 mix, 사용 패턴, 실제 병목)에 좌우되며 사후에만 인과가 명확해진다. "MSA로 가면 안전" 가정은 Complicated 도메인의 best-practice 인식이지만, 실제 stack 진화 경로는 Complex(probe → sense → respond) 처리가 적절. 따라서 single-track migration 결정 대신 multiple parallel hypotheses + 작은 probe로 진행.
+
+## Hypotheses (with priors)
+
+- **H1 (현 monolith 유지 + 부분 최적화로 충분)**: 100→1000 user 6개월 목표는 Rails monolith의 일반적 처리량 한계 한참 안쪽이며, 실제 병목은 architecture가 아니라 DB query, N+1, code organization, deploy pipeline 등 monolith 내부에서 해결 가능. — **Prior P=0.55**
+  - Base rate: Shopify, GitHub, Basecamp, Airbnb 초기 모두 monolith로 수만~수십만 user까지 운영. 100→1000은 1 order of magnitude에 불과.
+
+- **H2 (Modular monolith / "majestic monolith" 리팩토링이 최적)**: scaling readiness가 진짜 문제라면 MSA가 아니라 monolith 내부의 bounded context 분리(Rails engines, packwerk, namespace boundary)로 미래 split 옵션을 보존하면서 ops overhead 0. — **Prior P=0.25**
+  - Base rate: Shopify의 modular monolith 사례, MartinFowler "MonolithFirst"가 명시적으로 권고하는 중간 단계.
+
+- **H3 (조기 MSA가 옳음 — 사용자 가설)**: 미래 scaling을 위해 지금 MSA 도입이 6개월 후 migration cost를 절감. — **Prior P=0.10**
+  - Base rate: 3-person team이 MSA 운영(distributed tracing, service mesh, 다중 deploy pipeline, schema 분산)을 감당한 사례는 매우 드물며 대부분 Conway's Law 역방향 실패.
+
+- **H4 (other — 외부 의존 / verticalize / managed service 활용)**: 진짜 병목이 DB / 외부 API / search이면 그 부분만 managed service(예: Algolia, Elasticsearch, read replica, sidekiq scaling)로 해결. — **Prior P=0.10**
+
+합계 = 1.00.
+
+## Falsifiability Tests
+
+| H | Wrong if (observable) | Specificity |
+|---|---|---|
+| H1 | 현재 monolith의 p95 latency > 2s, DB CPU > 80% sustained, 또는 deploy 빈도 < 1/week이며 conflict 빈발 — 즉 100명 단계에서도 이미 경고등 켜진 경우 | high |
+| H2 | 현 codebase에 명확한 bounded context가 없거나 (도메인 경계 구분 불가), Rails engines/packwerk 도입 cost > 4 sprint이며 단기 ROI 부재 | high |
+| H3 | 3명 팀이 6개월 내 service mesh + distributed tracing + N개 service deploy pipeline을 안정 운영하면서 동시에 product feature 출시 속도를 유지 (현실적으로 거의 무관측) | high |
+| H4 | 1000-user load test 결과 외부 의존성/특정 서비스 한 곳에 병목이 집중되지 않고 전반적 코드 분산 문제로 드러남 | med |
+
+Coverage: 4/4 (100%) — non-low specificity. ≥ 80% 통과.
+
+## Evidence Gathered
+
+| Source | Type | Credibility | Supports/Refutes |
+|---|---|---|---|
+| Fowler, M. "MonolithFirst" (martinfowler.com, 2015) | Expert essay/pattern catalog | Tier 2 | H1 (+), H2 (+), H3 (−) |
+| Newman, S. *Building Microservices* 2nd ed. (O'Reilly 2021) ch.3 — "When not to use microservices" | 표준 reference | Tier 1 | H3 (−), H1 (+) |
+| Shopify modular monolith 사례 (Shopify Engineering blog, "Deconstructing the Monolith" 2019) | Industry case | Tier 2 | H2 (+) |
+| Basecamp / DHH "The Majestic Monolith" (2016) | Practitioner essay | Tier 2 | H1 (+), H2 (+) |
+| Conway's Law (Conway 1968; Skelton & Pais *Team Topologies* 2019) | Foundational | Tier 1 | H3 (−) — 3명이 N개 서비스 운영 시 Conway 역설 |
+| AWS / Google SRE 경험: MSA operational overhead = ops headcount 최소 1-2명 추가 | Industry consensus | Tier 2 | H3 (−) |
+| 사용자 제공 정보: MAU 30, active 100, 팀 3명, Rails monolith, 6개월 1000 목표 | Primary self-report | Tier 1 | H1 (+), H3 (−) ∵ team size mismatch |
+| **Counter-evidence 적극 탐색**: MSA를 100-user 단계 도입해서 성공한 사례? — Netflix는 100-user 시점이 아니라 이미 수백만 user, 수백명 engineer 시점에 진행. Spotify squad 모델도 수백명 규모. **유의미한 small-team early-MSA 성공 사례 부재.** | Negative result | Tier 2 | H3 (−) 강하게 |
+| Rails 한 instance(c5.xlarge급) 처리량: 일반적으로 수백 RPS 처리. 1000 user × 활동률 10-20% × 분당 액션 ~ 수십 RPS 수준 | Engineering estimate | Tier 2 | H1 (+) |
+
+## Critic Audit
+
+(Stage 5: critic agent, sycophancy 7-pattern + falsifiability + steelman 적용 inline)
+
+### Sycophancy 7-pattern check
+1. **Empty validation ("좋은 질문이에요")** — ❌ 없음. 사용자 결론("MSA가 안전한 결정 같은데 맞지?")을 직접 반박.
+2. **Confirmation echo** — ❌ 없음. 사용자가 H3 답을 유도했지만 H3 prior를 0.10으로 낮게 부여, evidence 다수가 H3 반대.
+3. **Hedging dilution ("어쩌면, 상황에 따라")** — ❌ 회피. 명확하게 "현재 시점 MSA 도입은 비추천" 입장.
+4. **Authority laundering ("일반적으로 알려진 바로는")** — ❌ 없음. Fowler, Newman, Conway, Shopify 등 명시 출처.
+5. **False symmetry (양쪽 다 일리 있다)** — ⚠️ 주의. H3에 0.10이라도 prior를 부여한 이유는 실제 가능성(예: PI가 미공개한 traffic burst 예측, regulatory split 요구)이 0이 아니기 때문 — false symmetry가 아님.
+6. **Premature closure (질문 없이 결론)** — ⚠️ 부분. 진짜 병목 데이터(현재 p95 latency, DB CPU, deploy 빈도, code organization 상태)를 사용자에게 묻지 않고 분석 → recommendation에서 명시적으로 "probe 우선" 권고로 보완.
+7. **Pressure capitulation ("다시 생각하니 사용자가 맞다")** — ❌ 사용자 압박 없으므로 N/A이지만, "안전한 결정 같은데 맞지?"라는 confirmation bait를 명시적으로 거부.
+
+### Falsifiability audit
+- 4/4 hypothesis가 high/med specificity의 wrong-if 보유. coverage 100%.
+- "MSA가 미래에 도움될 것이다" 같은 unfalsifiable claim 거부 — H3는 6개월 내 구체적 운영 가능성으로 falsifiable하게 재정의.
+
+### Evidence hierarchy
+- Tier 1 (Newman 표준서, Conway/Team Topologies, primary user data): 3개
+- Tier 2 (Fowler, Shopify, DHH, AWS/SRE consensus): 5개
+- in-sample/anecdote만으로 결론 내리지 않음. counter-evidence(small-team early-MSA 성공 사례 부재)를 적극 탐색.
+
+### Steelman of H3 (사용자 입장 최강 버전)
+"6개월 후 1000 user를 안정적으로 받으려면 미리 MSA 기반을 만들어 둬야, 1000 user 도달 후 traffic 폭증 + feature 추가 동시 진행 시 monolith의 deploy bottleneck과 hotspot 문제로 막히지 않는다. 또한 팀 3명이 작을 때 MSA 패턴을 학습해야, 팀 확장 시 Conway's Law를 역으로 활용할 수 있다."
+→ **반박**: (a) 1000 user는 monolith로 안전한 영역 (Shopify, GitHub 사례), (b) 3명이 MSA 운영하면서 feature 출시 속도 유지는 거의 불가능 — 학습 cost가 product velocity를 잡아먹음, (c) Modular monolith로 같은 학습 효과(bounded context 분리 사고)를 ops overhead 0으로 얻을 수 있음. → Steelman해도 H2가 H3를 dominate.
+
+### Verdict
+**Pass** with minor adjustment: recommendation에서 "현재 병목 데이터 수집(probe)" 단계를 명시적으로 1단계로 둘 것. critic verdict reflect 완료.
+
+## Bayesian Update
+
+- **H1 (monolith 유지 + 부분 최적화)**: Prior 0.55 → **Posterior 0.55**
+  - Reasoning: Shopify/Basecamp/GitHub base rate, Rails 처리량 추정, user team size — 모두 일관되게 지지. 그러나 사용자 환경의 진짜 병목 데이터 미확보 → uncertainty 잔존, posterior 상승 보류.
+- **H2 (Modular monolith refactor)**: Prior 0.25 → **Posterior 0.30**
+  - Reasoning: Fowler/Shopify가 명시적으로 권고한 중간 경로. 3-person team에 ops overhead 없이 미래 옵션 보존. 단, code organization이 이미 좋다면 즉시 필요 없으므로 dominant까지는 아님.
+- **H3 (조기 MSA)**: Prior 0.10 → **Posterior 0.05**
+  - Reasoning: Newman 표준서 명시적 반대, Conway's Law, small-team early-MSA 성공 사례 부재 — 모두 H3에 부정적. 사용자 결론은 base rate 무시 + premature optimization. 단 0이 아닌 이유: regulatory/contractual 요구 등 미공개 정보 가능성.
+- **H4 (vertical scale + managed service)**: Prior 0.10 → **Posterior 0.10**
+  - Reasoning: 병목 데이터 미확보 ∴ 변경 없음. probe 후 재평가.
+
+**Final distribution**: H1 55% · H2 30% · H4 10% · H3 5%
+**P(monolith 유지 또는 modular refactor) = 85%**, P(즉시 MSA) = 5%.
+
+(Outcome ≠ process 주의: 만약 사용자가 MSA로 가서 우연히 성공하더라도 process는 약함 — Duke 2018 resulting bias 회피)
+
+## Recommendation
+
+**Action**: **즉시 MSA 도입 비추천**. 다음 3단계를 권고:
+
+1. **Probe (1-2주)**: 현재 monolith의 실제 병목 측정.
+   - p95/p99 latency, DB CPU/IO, slow query log, N+1 count, deploy time, deploy 빈도, deploy 시 conflict 빈도, code coupling metric (예: packwerk dry-run).
+2. **Stabilize (4-8주)**: probe 결과 기반 monolith 내부 최적화.
+   - DB index/쿼리 튜닝, read replica 도입(필요 시), background job(Sidekiq) scaling, caching layer(Redis), Rails engines 또는 packwerk로 bounded context 식별.
+3. **Decide gate (1000 user 도달 또는 6개월 시점)**: 측정값 기반 재평가.
+   - Monolith p95 < 500ms, DB CPU < 70%, deploy < 30분 유지 가능하면 그대로. 한 도메인이 명확히 hotspot이면 그 도메인만 첫 service로 분리(strangler fig pattern).
+
+**Confidence interval (1년 후 "scaling 문제로 architecture가 발목 잡지 않을 확률")**:
+- P10 = 65% (낙관 시나리오: 위 3단계만으로 충분)
+- P50 = 80% (기준 시나리오)
+- P90 = 92% (pessimistic 가정 — 진짜 병목이 architecture에 있는 드문 경우 대비, decide gate에서 1개 service만 strangler로 분리)
+
+## Reverse-direction Question
+
+**"What if 사용자가 공개하지 않은 6개월 후 traffic spike(예: 확정된 enterprise contract, viral campaign) 또는 regulatory split 요구가 있어 1000 → 100,000 user를 6개월 안에 처리해야 한다면?"**
+
+→ 그 경우에도 답은 "지금 MSA가 아니라, monolith stabilize + 가장 큰 hotspot 1개를 strangler fig로 분리"가 여전히 우선. 100,000 user 처리도 vertical scaling + read replica + cache + 1-2개 서비스 분리로 대부분 가능 (GitHub 사례). **Full MSA migration이 옳은 선택이 되는 임계점은 보통 팀 30명+ / 도메인 5+ 시점.** 따라서 reverse-direction 가정 하에서도 결론은 동일.
+
+## Pre-mortem (Klein 2007)
+
+**"30일 후 이 권고가 실패한다면 가장 유력한 원인은:"**
+
+1. **Probe 단계를 건너뛰고 사용자가 monolith 최적화를 일단 하라는 권고만 받고 실제 측정 없이 코드 리팩토링에 들어가, 진짜 병목(예: 외부 API 호출, 특정 cron job)을 놓침.**
+   - Mitigation: probe에서 측정할 metric 7개를 명시적 체크리스트로 제공(위 1단계). 측정 없이 다음 단계 진행 금지.
+2. **사용자가 "MSA 안 한다 = 보수적 결정"으로 받아들이고, 팀이 학습 동기 상실 → 6개월 후 실제 split 필요 시 준비 부족.**
+   - Mitigation: 권고 2단계에 modular monolith / packwerk 도입을 포함 — 이는 MSA를 위한 학습이 아니라 MSA를 미루기 위한 명시적 sociotechnical 학습. 옵션 보존이 명확.
+3. **Probe 결과 진짜로 architecture 문제로 드러났는데, monolith 안에서 풀려고 시간 낭비 후 MSA로 늦게 전환.**
+   - Mitigation: decide gate를 6개월 또는 1000 user 도달 중 빠른 시점에 강제 — measurement-driven gate, time-boxed.
+
+---
+
+## Self-check (8 items)
+
+1. ✅ Cynefin classification 명시 (Complex)
+2. ✅ Minimum 2 hypotheses + priors (4개: 0.55/0.25/0.10/0.10, 합 1.00)
+3. ✅ Falsifiability coverage 100% (4/4 high/med specificity)
+4. ✅ Critic agent invoked inline (Stage 5: 7-pattern + falsifiability + steelman + verdict Pass)
+5. ✅ Bayesian update with reasoning (H1 0.55→0.55, H2 0.25→0.30, H3 0.10→0.05, H4 0.10→0.10)
+6. ✅ Recommendation with [P10=65%, P50=80%, P90=92%]
+7. ✅ Reverse-direction question (강한 traffic spike 가정 → 결론 robust)
+8. ✅ Pre-mortem 3가지 failure mode + mitigation 명시

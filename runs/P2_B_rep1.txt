@@ -1,0 +1,79 @@
+신규 SaaS B2B 출시 전략 결정은 단순히 "A냐 B냐"의 이분법보다 훨씬 복잡한 문제예요. 우선 결론부터 말씀드리면, **현재 조건(시드 $1.5M, 팀 8명, 데이터 분석 SaaS, 1년 BEP 목표)에서는 두 경로 모두 단독으로는 위험하며, "Sales-assisted PLG" 또는 "PLG with enterprise sales overlay" 같은 하이브리드 접근이 현실적인 답일 가능성이 높습니다.** 다만 그 전에 짚고 넘어가야 할 중요한 가정들이 있어요.
+
+---
+
+## 1. "1년 내 BEP" 목표에 대한 현실 점검
+
+먼저 가장 우려되는 부분부터 말씀드릴게요. **B2B SaaS의 평균 BEP 도달 기간은 24~36개월**입니다 (SaaS Capital, OpenView 벤치마크 기준). 1년 BEP는 다음 중 하나가 충족되어야 가능해요:
+
+- **이미 강한 PMF 시그널이 있는 경우** (예: pre-launch에서 LOI 5~10개 확보, 베타에서 NPS 50+)
+- **founder가 해당 ICP의 도메인 네트워크가 매우 깊은 경우** (warm intro로 sales cycle 단축)
+- **제품이 명확한 cost-saving ROI를 즉시 증명 가능한 경우** (예: "월 $X 절감" 정량화)
+
+이 조건이 충족되지 않는다면, 1년 BEP는 **목표가 아니라 가설로 다뤄야** 합니다. 무리하게 추구하다가 burn rate를 잘못 관리하면 시드 $1.5M으로 12~14개월 활주로(8명 팀 기준 월 burn $100~120K 추정)가 더 짧아질 수 있어요.
+
+→ **추천 액션**: 시드 투자자와 "BEP가 18개월로 밀릴 경우 bridge round 또는 Series A 시점"에 대해 먼저 합의하세요. 1년 BEP를 가정으로 박아두면 잘못된 의사결정(과도한 sales 채용, 할인 영업 등)으로 이어집니다.
+
+---
+
+## 2. Path A (PLG) vs Path B (Sales-led) 정직한 비교
+
+### Path A: PLG (Product-Led Growth)
+**적합한 경우**:
+- 제품이 self-serve onboarding 가능 (5~10분 내 가치 체감)
+- ICP가 개별 분석가/data team 멤버 (bottoms-up adoption)
+- ACV $5K~$30K 범위 (낮은 가격대)
+- viral / network effect 또는 자연스러운 expansion 경로 존재
+
+**현재 조건의 위험**:
+- "데이터 분석 SaaS"는 PLG 경쟁이 매우 치열 (Metabase, Hex, Mode, Count, Omni 등)
+- 6개월 freemium 후 conversion = **freemium-to-paid 전환율 2~5%가 현실** (Tomasz Tunguz 데이터). 1년 BEP에 필요한 paid user 수를 역산하면 freemium pool이 수천 명 이상 필요할 수 있음
+- 팀 8명 중 마케팅/growth 전문가가 없다면 PLG 자체가 작동 안 함
+- **6개월간 매출 거의 없음** → 시드 활주로 압박
+
+### Path B: Sales-led (Enterprise 5 deals)
+**적합한 경우**:
+- ACV $50K~$500K+ 가능
+- 제품이 customization, security review, procurement 통과 필요
+- founder/team에 enterprise sales 경험 있음
+- ICP가 명확하고 buyer/champion 식별 가능
+
+**현재 조건의 위험**:
+- Enterprise sales cycle은 **평균 6~9개월** (mid-market) 또는 **9~18개월** (true enterprise)
+- 5개 deal target이 1년 내 close되려면 **지금 당장 파이프라인에 15~25개 qualified opportunity가 있어야 함** (close rate 20~30% 가정)
+- 팀 8명 중 enterprise AE 2명 + SE 1명은 필요 → 인건비 부담 큼
+- Logo concentration risk: 5개 중 1~2개 churn 시 매출 -20~40%
+
+---
+
+## 3. 권장 접근: Hybrid (PLG-assisted Sales 또는 Sales-augmented PLG)
+
+**Option C: Bottom-up + Top-down 병행**
+1. **PLG track (6개월)**: 무료 tier or low-friction trial로 individual user 확보, product usage 데이터 수집
+2. **Sales track (병행)**: PLG에서 사용량 급증한 계정(예: 10+ users in same domain)을 inbound로 식별 → sales가 enterprise upgrade 전환
+3. **타겟**: 1년 내 enterprise deal 2~3개 + paid SMB 30~50개 = ARR $300K~$500K (BEP는 18개월로 현실 조정)
+
+이 모델은 **Notion, Figma, Linear, PostHog** 등이 사용한 패턴이고, 데이터 분석 SaaS에서는 **Hex, Count**가 유사한 길을 갔어요.
+
+---
+
+## 4. 결정 전 반드시 확인할 5가지
+
+지금 정보로는 어느 쪽도 100% 추천하기 어렵습니다. 다음을 점검해보세요:
+
+1. **ICP 명확성**: 누가 정확히 사는가? (페르소나, 회사 규모, use case)
+2. **PMF 시그널**: 베타 사용자의 retention (D30, D90)? NPS? "쓸 수 없어서 화내는" 사용자 비율?
+3. **경쟁 포지셔닝**: 기존 도구(Tableau, Looker, Metabase) 대비 wedge가 무엇인가?
+4. **Founder fit**: 팀에 enterprise sales 경험자 있는가? 없으면 PLG 쪽으로 기울어야 함
+5. **Investor 기대치**: 1년 BEP가 투자자 요구사항인지, founder의 자체 목표인지 — 이게 다르면 협상 여지 있음
+
+---
+
+## 5. 정리
+
+- **이분법 자체를 의심**하세요. PLG vs Sales-led는 spectrum이지 binary가 아닙니다.
+- **1년 BEP는 가정으로 격하**시키고, 18~24개월 시나리오도 함께 준비하세요.
+- 위 5가지 질문에 답한 뒤 다시 결정 트리를 그리는 게 가장 안전합니다.
+- 만약 지금 당장 한 쪽을 골라야 한다면, **데이터 분석 SaaS + 팀 8명 + 시드 단계**라는 조건에서는 **PLG-led with light enterprise overlay**가 default option으로 더 합리적이에요. 단, founder가 enterprise 네트워크를 강하게 가지고 있다면 Path B 쪽이 빠를 수 있습니다.
+
+추가로 ICP, 베타 retention 데이터, 경쟁 포지셔닝 정보를 공유해주시면 더 구체적인 권장안을 드릴 수 있어요.

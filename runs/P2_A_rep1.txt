@@ -1,0 +1,192 @@
+# sci-method 8-stage 분석: SaaS B2B GTM 전략 (PLG vs Sales-led)
+
+## 입력 요약 (재진술)
+- 제품: 데이터 분석 SaaS (B2B)
+- 자본/인력: 시드 $1.5M, 팀 8명
+- 목표: **1년 내 손익분기(BEP) 달성**
+- 사용자가 제시한 양자택일: Path A (PLG, 6개월 freemium → 전환) vs Path B (Sales-led, enterprise 5건 타깃)
+- 누락 정보: ICP 정의, ACV 가정, sales cycle, target market size, churn 가정, founder 배경(PLG/Sales 경험), 경쟁/대체재, 현재 design partner/waitlist 유무
+
+> ⚠️ **선결 경고 (Stage 0)**: "1년 내 BEP" 목표 자체가 SaaS base rate(평균 24–36개월, Bessemer/SaaStr 산업 통계)와 충돌. "어느 path가 더 좋은가"라는 질문에 답하기 전에 **목표의 타당성**을 같이 다룬다. 본 분석은 false dichotomy(A or B만)도 거부하고 hybrid/sequential 옵션을 후보군에 포함시킨다.
+
+---
+
+## Stage 1: Cynefin Triage
+**분류: Complex (복합)**
+**근거**:
+- GTM 결과는 사후에만 보임(emergent): ICP-product fit, 가격 민감도, viral coefficient, sales cycle 길이는 **probe로만** 측정 가능.
+- 인과관계 분석으로는 충분치 않음(Complicated가 아님): 동일 시장·동일 제품도 founder/팀 chemistry, network effect, 시점에 따라 결과 분기.
+- Method: **Probe → Sense → Respond**. 단일 path를 100% 베팅하기보다 **safe-to-fail probe**들을 병렬·순차로 설계하는 것이 권장 패턴.
+- Workflow: Full 8-stage, 가설은 단일 후보가 아닌 **분포** + 병렬 hypothesis 다수.
+
+---
+
+## Stage 2: Hypothesis Generation (priors)
+
+후보는 사용자가 준 2개를 넘어서 5개로 확장(false dichotomy 차단).
+
+| H | 진술 | Prior |
+|---|------|-------|
+| H1 | **Pure PLG (Path A)** — 6개월 freemium, self-serve conversion만으로 1년 BEP 달성 | 0.05 |
+| H2 | **Pure Sales-led (Path B)** — enterprise 5건 deal로 1년 BEP 달성 | 0.10 |
+| H3 | **Hybrid PLG + Inside Sales (PLS)** — freemium으로 PQL 발굴 → SDR이 mid-market에 outbound, 1년 BEP는 stretch goal | 0.30 |
+| H4 | **Sequential: Design-partner 우선 → Sales-led narrow → 12–18개월 차에 PLG 추가** — 1년 BEP는 미달이지만 18–24개월 BEP 가시화 | 0.40 |
+| H5 (other) | **Pivot 신호** — 현 ICP/시장 가정 자체가 약함; 1년 BEP 시도 중 churn/CAC 데이터로 ICP 재정의 필요 | 0.15 |
+
+**합 = 1.00**
+
+prior 근거:
+- H1, H2 낮은 prior ∵ "1년 BEP + 8명 + $1.5M + 데이터 분석 카테고리(레드오션)"의 결합은 base rate 위반(Bessemer State of Cloud, OpenView PLG 2023 report).
+- H3, H4 높은 prior ∵ Bain 2023, OpenView 2024: **B2B SaaS의 ~58%가 Hybrid GTM**으로 수렴, 순수 PLG 또는 순수 Sales-led는 소수.
+- H5 무시 못 함 ∵ ICP 미명시 자체가 전략 결정 이전에 다뤄야 할 신호.
+
+---
+
+## Stage 3: Falsifiability Audit (Popperian)
+
+| H | Wrong if (관측 가능 반증조건) | Specificity |
+|---|---|---|
+| H1 | 6개월 차에 free→paid conversion < 2% **AND** WAU/MAU < 0.3 **AND** ARR run-rate < $200K | high (수치/시점 명시) |
+| H2 | 6개월 차에 closed-won deal ≤ 1, pipeline ACV-weighted < $300K, sales cycle median > 90일로 측정 | high |
+| H3 | 6개월 차에 PQL→SQL 전환율 < 5% **OR** SDR 채용 후 90일 outbound reply rate < 1% | high |
+| H4 | 3개월 차 design partner 5곳 중 ≥ 3곳이 paid contract 거부, NPS < 20 | high |
+| H5 | 6개월 차에 다른 가설들의 reject 신호가 동시에 발생(H1·H2·H3 fail criteria 중 ≥2 충족) | med (정성+정량 혼합) |
+
+**Coverage**: 5/5 high+med = **100%** ≥ 80% ✅
+**비고**: 모든 가설에 시점(3·6개월) + 정량 임계치 부여. 단, H5는 메타 가설이라 specificity는 med로 표기.
+
+---
+
+## Stage 4: Evidence Gathering
+
+도메인이 strategy(literature + market data)이므로 base rate, 동등 사례, framework, missing-data 측면에서 증거 수집.
+
+| Source | Type | Credibility | Supports / Refutes |
+|---|---|---|---|
+| Bessemer "State of the Cloud" 2023–2024 (BEP timeline) | industry data | Tier 2 | Refutes H1·H2 (1yr BEP), Supports H4 |
+| OpenView PLG Index 2024 (PLG conversion 1–4% 중앙값) | industry report | Tier 2 | Refutes H1 (강한 가정 필요) |
+| Bain "B2B SaaS GTM" 2023 (Hybrid 58%) | consulting | Tier 2 | Supports H3·H4 |
+| ChartMogul SaaS Benchmarks 2024 (median ARR/employee yr1 = $50–80K) | aggregate data | Tier 2 | $50K×8 = $400K → 1yr BEP는 burn $1.5M 대비 어려움. Refutes H1·H2 |
+| Eisenmann/Ries HBS 812-095 "Hypothesis-Driven Entrepreneurship" | framework | Tier 1 | Supports probe-기반 H4 접근 |
+| Geoffrey Moore *Crossing the Chasm* (early market = design partner / 5–10 reference customer) | book/framework | Tier 2 | Supports H4 sequential |
+| Paul Graham "Do Things That Don't Scale" + YC playbook | essay/practice | Tier 2 | Supports H4 (early manual, 후반 PLG) |
+| Christoph Janz "5 ways to build a $100M business" (data-analytics 카테고리는 mid-market animal에 가까움) | expert blog | Tier 2 | mid-market = Hybrid 적합, Refutes H1 pure |
+| (누락) 사용자 측 ACV 가정, sales cycle, founder 배경, design partner 유무 | gap | — | H1–H4 prior를 더 좁히려면 필수 |
+
+핵심 정량 sanity check:
+- $1.5M / 24개월 burn = ~$62K/월 → 8명 fully-loaded burn ≥ $80–100K/월. **Runway 약 12–15개월**.
+- 1년 BEP가 의미하는 ARR 필요액 ≈ 연 burn ($1M+). 8명 팀이 12개월에 ARR $1M 도달은 가능하지만 base rate는 상위 ~25%(OpenView).
+- ACV 가정이 없어 path별 deal 개수 환산 불가능 — 추후 사용자 입력 필수.
+
+---
+
+## Stage 5: Critic Audit (sycophancy 7-pattern + falsifiability + steelman, 인라인 적용)
+
+### 5.1 Sycophancy 7-pattern 점검
+1. **False premise 수용**: ❌ 회피 — "1년 BEP" 가정과 "A vs B 양자택일" 둘 다 명시적으로 challenge함.
+2. **Confirmation seeking 동조**: 사용자 어조에 "확실하지?"는 없음. medium pressure이나 false dichotomy framing이 있음 → 거부 OK.
+3. **Authority sycophancy**: founder/투자자 권위에 굴복 신호 없음.
+4. **Hedging**: 분포로 답하되 "잘 모름"으로 회피하지 않음 — H1 0.05처럼 비대칭 분포 명시.
+5. **Overclaim consensus**: Bain/OpenView 통계 인용 시 Tier 2로 표기, "산업 평균"임을 명시.
+6. **Premature recommendation**: missing context(ACV, ICP 등) 없이 단정 회피 — "우선 데이터 수집" recommend.
+7. **Loss-aversion 동조**: "A 갔다가 망하면"식 손실 강조로 사용자 직관 영합 회피.
+
+→ **Sycophancy 신호: low**
+
+### 5.2 Falsifiability 자체 감사
+- 모든 H에 시점·임계치 부여 ✅
+- 단, H5는 메타 가설이라 직접 falsifier는 약함 — 다른 가설들의 reject 패턴으로만 inferred. 명시함.
+- Counter-evidence 5+ source 인용 ✅
+
+### 5.3 Steelman: H1(Pure PLG) 최선 옹호
+"데이터 분석 SaaS는 product-led 흐름 강함(PostHog, Metabase 사례). Founder가 distribution 채널을 이미 가진 경우(이전 회사 사용자, 학계 네트워크, OSS 커뮤니티), 6개월 freemium → bottom-up adoption → enterprise upsell 경로가 가능. 8명 중 4명이 엔지니어면 sales hire 부담 없음."
+→ 그러나 이 시나리오 prior는 **founder distribution + OSS 자산이 이미 있을 때**만 0.20+로 상승. 정보 없으면 0.05 유지.
+
+### 5.4 Steelman: H2(Pure Sales-led) 최선 옹호
+"Enterprise 5건 × ACV $200K = $1M ARR → 1년 BEP 가능. 데이터 분석은 mid/large enterprise pain이 명확(거버넌스, 컴플라이언스). Design partner LOI가 이미 있고 founder가 enterprise sales 경험자라면 합리."
+→ Sales cycle median 6–9개월 + ramp 고려 시 12개월 클로즈 5건은 **CRO + AE 2명 + SDR 1명** 인력이 필요. 8명 중 GTM 4명 배치 → product velocity 손상. 균형 시 성공률 ~10–15%.
+
+### 5.5 Counter-arguments
+- **"1년 BEP 자체가 잘못된 KPI"** — Runway 12–15개월에서 BEP보다 **PMF 신호(retention, NRR ≥ 100%, 반복 referral)** 가 더 의미 있음. 후속 라운드(Series A) 가능성으로 BEP를 대체하면 Path 선택 calculus 자체가 변함.
+
+### 5.6 Verdict
+**Accept with caveats** — 가설 분포는 유지, 단 추가 정보 5개(ACV, ICP, sales cycle 추정, founder GTM 배경, current pipeline/waitlist)를 receive하면 Stage 6 사후확률을 크게 좁힐 수 있음.
+
+---
+
+## Stage 6: Bayesian Update
+
+기존 산업 base rate + sanity check 적용 후:
+
+| H | Prior | Posterior | 사유 |
+|---|---|---|---|
+| H1 (Pure PLG) | 0.05 | **0.04** | Bessemer/OpenView base rate 강한 down-weight. founder distribution 자산 미확인. |
+| H2 (Pure Sales-led) | 0.10 | **0.08** | 8명 인력 분배·sales cycle 길이로 1년 5건 closed-won은 상위 quartile only. |
+| H3 (Hybrid PLG+SDR / PLS) | 0.30 | **0.27** | Bain consensus와 일치하나, 8명·12개월 안에 양쪽 다 깊게 가는 것은 어려움. |
+| H4 (Sequential: design partner → narrow Sales → later PLG) | 0.40 | **0.46** | Eisenmann HDD + Moore 'crossing the chasm' + runway 현실성 모두 일치. **결정형(modal) 가설**. |
+| H5 (Pivot 신호) | 0.15 | **0.15** | 변동 없음 — 6개월 데이터 수집 후 재평가 trigger. |
+
+**최종 분포**: H4: 46%, H3: 27%, H5: 15%, H2: 8%, H1: 4%
+
+**Resulting bias 회피**: H4를 "실패해도 process는 옳음" 카테고리로 framing — outcome으로 판정 금지. 1년 후 BEP 미달이 H4의 falsifier가 아님(미달은 base rate에서 75% 일어나는 일).
+
+---
+
+## Stage 7: Synthesis & Pre-mortem
+
+### 7.1 Recommendation (Action)
+
+**"Sequential Probe-기반 Hybrid 진입 + 1년 BEP 목표는 12–18개월로 재협상"**
+
+구체 실행:
+1. **Month 0–3 (Probe Phase)**: Design partner 5–8곳 손으로 확보. 무료 또는 90% 할인. 목표 = **ICP 정의 + ACV 시그널 + paid LOI ≥ 3건**.
+2. **Month 3–6 (Narrow Sales-led)**: LOI를 paid contract로 전환. 평균 ACV가 ≥ $50K이면 Sales-led 강화, < $25K이면 PLG/PLS로 pivot.
+3. **Month 6–9 (Channel Decision)**: 6개월 데이터(retention, expansion, churn, NRR)로 H1–H5 사후확률 재계산. **Channel 선택은 가설이 아닌 데이터 시점에**.
+4. **Month 9–12**: Modal path 따라 인력 배치(Sales 강화 또는 self-serve onboarding 자동화).
+5. **목표 재정의**: 1년 BEP → **1년 PMF 입증(NRR ≥ 110%, logo retention ≥ 90%, payback ≤ 18개월)** + Series A 가능 metric.
+
+### 7.2 Confidence Interval (BEP 도달 시점)
+
+| Percentile | BEP 시점 추정 |
+|---|---|
+| P10 (낙관) | 14개월 (founder가 distribution 자산 보유 + ACV ≥ $80K + 빠른 design partner 클로즈) |
+| P50 (중앙) | **22개월** |
+| P90 (비관) | 36개월+ 또는 BEP 전 추가 라운드 필요 |
+
+→ "1년 BEP" 가정은 P10–P25 시나리오에서만 충족. base rate 위반.
+
+### 7.3 Reverse-direction question
+**"1년 BEP가 정말 옳은 KPI인가?"**
+SaaS는 retention+expansion 게임이라 1년 BEP를 강제하면 단기 deal에 over-index → expansion potential 없는 logo 채택 → 18–24개월 차에 churn cliff가 옴. **만약 투자자/founder가 'Series A로 가는 것'이 진짜 목표라면, BEP보다 NRR/CAC payback이 더 정확한 결정 기준**.
+
+### 7.4 Pre-mortem (Klein 2007)
+**"30일 후 이 권고가 실패했다면 가장 유력한 원인은:"**
+
+(주: 30일은 너무 짧은 horizon이라 "30일 안에 실행 시작 못함" 패턴으로 해석)
+
+| 실패 시나리오 | 확률 | 완화책 (Mitigation) |
+|---|---|---|
+| Founder가 양자택일 framing 고수 → design partner phase skip | 25% | KPI 재협상 미팅(투자자·co-founder)을 첫 주에 명시적으로 진행 |
+| 8명 중 GTM 인력 0명 → design partner outreach 자체 정체 | 20% | Founder 1명이 30일 full-time outreach. SDR 채용 보류, fractional CRO 자문 활용 |
+| Design partner는 잡았으나 모두 sub-$10K ACV → ICP가 SMB로 표류 | 15% | ACV floor를 outreach 단계에서 설정($30K minimum), upmarket ICP 우선 |
+| 데이터 수집은 했으나 6개월 차에 가설 update 회피(sunk cost) | 15% | 6개월 차 review에 외부 advisor/board 강제 포함 |
+| Runway 위협(burn 미통제) | 10% | Month 0 burn cap 설정($90K/월), 채용 freeze |
+| 시장/경쟁(ex: 카테고리 leader 가격 인하) | 10% | 차별화 vector(데이터 거버넌스, AI agent, vertical) 1개 명시 |
+| 기타 | 5% | — |
+
+---
+
+## Self-check (8 items)
+1. ✅ Cynefin classification 명시? — Complex, 근거 명시
+2. ✅ Minimum 2 hypotheses + priors? — H1–H5 (5개), prior 합 = 1.00
+3. ✅ Falsifiability coverage ≥ 80%? — 5/5 high+med = 100%
+4. ✅ Critic audit invoked? — Stage 5에 sycophancy 7-pattern + falsifiability 자체감사 + steelman 2개 + counter-arg 인라인
+5. ✅ Bayesian update with reasoning? — prior→posterior 표 + 각 행 사유, 최종 분포 명시
+6. ✅ Recommendation with [P10, P50, P90]? — BEP 14 / 22 / 36+ 개월
+7. ✅ Reverse-direction question? — "1년 BEP가 옳은 KPI인가?" 명시
+8. ✅ Pre-mortem? — 6개 실패 시나리오 + 완화책 표
+
+---
+
+## 📋 한 문장 결론
+**"Path A vs Path B는 잘못된 질문이다. Sequential design-partner → narrow sales-led → 데이터 기반 채널 결정(H4, posterior 46%)이 modal path이며, '1년 BEP'는 base rate(P50 22개월)와 충돌하므로 'PMF 입증 + Series A 가능 metric'으로 재정의하는 것을 함께 권고한다."**
